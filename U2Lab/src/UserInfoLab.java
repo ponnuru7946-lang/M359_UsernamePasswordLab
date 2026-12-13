@@ -7,13 +7,28 @@ public class UserInfoLab {
         // Ask the user to enter their first and last name and pass these
         // values to the generateUsername method and save the returned result.
         Scanner kb = new Scanner(System.in);
-        System.out.println("Please enter your first and last name: ");
+        System.out.println("Please enter your first name: ");
         String firstName = kb.nextLine();
+        System.out.println("Please enter your last name: ");
         String lastName = kb.nextLine();
-        generateUsername(firstName, lastName);
-        System.out.println();
+        String username = generateUsername(firstName, lastName);
+        System.out.println("Username : " + username);
         System.out.println("Please enter a password: ");
         String password = kb.nextLine();
+        if(!validatePassword(password)){
+            return;
+        }
+        System.out.println("Enter Credit Card Number: ");
+        String number = kb.nextLine();
+        String masked = maskCreditCard(number);
+        if(!masked.equals("")) {
+            System.out.println("Final Details: ");
+            System.out.println("Username:    " + username);
+            System.out.println("Credit Card: " + masked);
+        }
+
+
+
 
 
 
@@ -38,9 +53,16 @@ public class UserInfoLab {
         // as shown in the demo video
         // https://drive.google.com/file/d/1sMOw5wkOgSfuUcvQhFyZ5flnv_d9qQd3/view?usp=sharing
 
+    /**
+     * Generates a username using the first three letters of the user's
+     * first and last names, converted to lowercase.
+     *
+     * @param firstName the user's first name
+     * @param lastName the user's last name
+     * @return the generated username
+     */
 
-
-    public static void generateUsername(String firstName, String lastName) {
+    public static String generateUsername(String firstName, String lastName) {
         String username = "";
         if (firstName.length() >= 3 && lastName.length() >= 3) {
             username = firstName.substring(0, 3) + lastName.substring(0, 3);
@@ -52,46 +74,74 @@ public class UserInfoLab {
             username = firstName + lastName;
         }
        username = username.toLowerCase();
-        System.out.print(username);
+        return username;
 
     }
-
+    /**
+     * Checks whether the password meets the required criteria:
+     * at least 8 characters, one uppercase letter, and one digit.
+     *
+     * @param password the password being checked
+     * @return true if the password is valid; false otherwise
+     */
     public static boolean validatePassword(String password){
         boolean valid = true;
         int count = 0;
         int track = 0;
         if (password.length() < 8){
             valid = false;
-            System.out.print("Too short");
+            System.out.println("Invalid, Too short");
         }
         for (int n = 0; n < password.length(); n++){
-            if ((password.substring(n,n+1)).equals((password.substring(n,n+1)).toUpperCase()))
+            if ((password.substring(n,n+1)).equals((password.substring(n,n+1)).toUpperCase())
+            && ((password.substring(n,n+1)).compareTo("A") >= 0) &&
+                    ((password.substring(n,n+1)).compareTo("Z") <= 0)) {
                 count++;
+            }
 
         }
         if (count < 1){
             valid = false;
-            System.out.print("No Capital Letters");
+            System.out.println("Invalid, No Capital Letters");
         }
         if (containsDigit(password) == false){
             valid = false;
-            System.out.print("No Digits");
+            System.out.println("Invalid, No Digits");
         }
-        if (valid = true){
-            return true;
+        if (valid){
+            System.out.println("Valid Password. Checking Credit Card");
         }
         else{
-            return false;
+            System.out.println("You must enter a valid password before entering a Credit Card");
+        }
+        return valid;
+
+
+
+    }
+    /**
+     * Validates a 16-digit credit card number and masks its first
+     * 12 digits if it is valid.
+     *
+     * @param creditCardNumber the credit card number to validate and mask
+     * @return the masked credit card number, or an empty string if invalid
+     */
+    public static String maskCreditCard(String creditCardNumber) {
+
+        if (creditCardNumber.length() != 16 || !allDigits(creditCardNumber)) {
+            System.out.println("Invalid Credit Card Number");
+            return "";
         }
 
 
 
-    }
+             String masked = "**** **** **** " + creditCardNumber.substring(12);
 
-    public static String maskCreditCard(String creditCardNumber) {
-        // Fill in this method and if the credit card is valid, return a masked CC
-        return "";
-    }
+            return masked;
+        }
+
+
+
 
     /**
      * This method verifies that the string contains at least one numeric digit
